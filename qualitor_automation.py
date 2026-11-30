@@ -8,6 +8,7 @@ import os
 import sys
 import time
 import json
+import re
 import threading
 import traceback
 import tempfile
@@ -52,6 +53,7 @@ class QualitorAutomation:
         self.driver = None
         self.main_handle = None
         self.form_handle = None
+        self.last_cdchamado = None
         self._log_file = None
         self._setup_log_file()
         self._log('QualitorAutomation inicializado')
@@ -194,6 +196,10 @@ class QualitorAutomation:
     def menu_navigate(self):
         self._log('Navegando menu do portal...')
         self.driver.switch_to.default_content()
+        if 'login' in self.driver.current_url.lower() or not self.driver.find_elements(By.ID, 'mnuHd_Solicitacao'):
+            self._log('Sessao desconectada, relogando...')
+            self.login()
+            self.driver.switch_to.default_content()
         try:
             parent_menu = self.driver.find_element(By.ID, 'mnuHd_Solicitacao')
             ActionChains(self.driver).move_to_element(parent_menu).perform()
@@ -612,7 +618,7 @@ class QualitorAutomation:
                     continue
         return None
 
-    def submit_and_confirm(self, fechar_chamado=False, service_name=''):
+    def submit_and_confirm(self, fechar_chamado=False, service_name='', solucao_texto='Chamado realizado com sucesso.'):
         self._log('Submetendo formulario...')
         self.driver.execute_script("""
             var btn = document.querySelector('button[id*="btncomponent"]');
@@ -653,6 +659,10 @@ class QualitorAutomation:
 
         self.driver.switch_to.window(chamado_handle)
         self._log(f'Janela do chamado aberta: {self.driver.current_url}')
+        m = re.search(r'cdchamado=(\d+)', self.driver.current_url)
+        if m:
+            self.last_cdchamado = m.group(1)
+            self._log(f'Numero do chamado detectado: {self.last_cdchamado}')
 
         self._wait_for_condition(
             lambda: self.driver.execute_script("return document.readyState === 'complete';"),
@@ -735,7 +745,7 @@ class QualitorAutomation:
 
             if fechar_chamado:
                 self._log("Opcao 'Fechar chamados' ativada: realizando encerramento do chamado...")
-                self.close_chamado_in_window(service_name=service_name)
+                self.close_chamado_in_window(service_name=service_name, solucao_texto=solucao_texto)
 
             btn_started = True
         else:
@@ -752,9 +762,9 @@ class QualitorAutomation:
 
         self.driver.switch_to.window(self.main_handle)
         self.form_handle = None
-        return True
+        return self.last_cdchamado or True
 
-    def close_chamado_in_window(self, service_name=''):
+    def close_chamado_in_window(self, service_name='', solucao_texto='realizado conforme solicitado'):
         self._log('Processando encerramento do chamado...')
         already_closed = self.driver.execute_script("""
             var sit = document.getElementById('cdsituacao');
@@ -767,10 +777,18 @@ class QualitorAutomation:
             self._log('Chamado já está encerrado.')
             return True
 
+        self._wait_for_condition(
+            lambda: self.driver.execute_script("var s = document.getElementById('cdtipoacompanhamento'); return s && s.options && s.options.length > 1;"),
+            timeout=15,
+            interval=0.5,
+            desc='cdtipoacompanhamento options ready'
+        )
+
         fill_res = None
         try:
             fill_res = self.driver.execute_script("""
                 var svcName = (arguments[0] || '').toLowerCase();
+                var descText = arguments[1] || 'realizado conforme solicitado';
                 if (!svcName) {
                     var elSvc = document.getElementById('nmservico') || 
                                 document.getElementById('nmservicosolicitacao') || 
@@ -827,7 +845,6 @@ class QualitorAutomation:
                     }
                 }
 
-                var descText = "Chamado realizado com sucesso.";
                 var txtAcomp = document.getElementById('dsacompanhamento');
                 if (txtAcomp) {
                     txtAcomp.value = descText;
@@ -836,7 +853,7 @@ class QualitorAutomation:
                 }
 
                 var ac = document.getElementById('dsacaocorretiva');
-                if (ac && (!ac.value || ac.value.trim() === '')) {
+                if (ac) {
                     ac.value = descText;
                     ac.dispatchEvent(new Event('change', { bubbles: true }));
                 }
@@ -858,7 +875,7 @@ class QualitorAutomation:
                     targetKeyword: targetKeyword,
                     descSet: txtAcomp ? txtAcomp.value : null
                 };
-            """, service_name)
+            """, service_name, solucao_texto)
         except Exception as e:
             self._log(f'Aviso ao preencher acompanhamento: {e}')
 
@@ -1010,6 +1027,13 @@ class QualitorAutomation:
 
     def _reload_root_services(self, contact_id):
         self.driver.switch_to.default_content()
+        if 'login' in self.driver.current_url.lower() or not self.driver.find_elements(By.ID, 'framePrincipal'):
+            self._log('Sessao desconectada no reload, relogando...')
+            self.login()
+            self.menu_navigate()
+            self.set_contact_and_load_services(contact_id)
+            return
+
         self.driver.execute_script("""
             var f = document.getElementById('framePrincipal');
             if (f) {
@@ -1023,13 +1047,13 @@ class QualitorAutomation:
         self.driver.switch_to.frame(iframe)
         self.set_contact_and_load_services(contact_id)
 
-    def create_chamado(self, service_path, school_value, titulo, descricao, tipo='2', cre_value='6', contact_id='261', fechar_chamado=False, service_name=''):
+    def create_chamado(self, service_path, school_value, titulo, descricao, tipo='2', cre_value='6', contact_id='261', fechar_chamado=False, service_name='', solucao_texto='realizado conforme solicitado'):
         leaf_cd = service_path[-1]
         self.set_contact_and_load_services(contact_id)
         self.click_service_path(service_path)
         self.open_form_for_leaf(leaf_cd)
         self.fill_form(tipo, cre_value, school_value, titulo, descricao)
-        self.submit_and_confirm(fechar_chamado=fechar_chamado, service_name=service_name)
+        self.submit_and_confirm(fechar_chamado=fechar_chamado, service_name=service_name, solucao_texto=solucao_texto)
         self.driver.switch_to.window(self.main_handle)
         self.driver.switch_to.default_content()
         try:

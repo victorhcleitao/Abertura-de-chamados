@@ -1,0 +1,645 @@
+{
+  "completed": [
+    {
+      "index": 1,
+      "cdchamado": "REQ-214692",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:03:41"
+    },
+    {
+      "index": 2,
+      "cdchamado": "REQ-214693",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:08:23"
+    },
+    {
+      "index": 3,
+      "cdchamado": "REQ-214695",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:11:13"
+    },
+    {
+      "index": 4,
+      "cdchamado": "REQ-214696",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:12:17"
+    },
+    {
+      "index": 5,
+      "cdchamado": "REQ-214697",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:12:54"
+    },
+    {
+      "index": 6,
+      "cdchamado": "REQ-214698",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:13:35"
+    },
+    {
+      "index": 7,
+      "cdchamado": "REQ-214699",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:14:12"
+    },
+    {
+      "index": 8,
+      "cdchamado": "REQ-214701",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:14:49"
+    },
+    {
+      "index": 9,
+      "cdchamado": "REQ-214702",
+      "setor": "06.00.000 / GRH - Gerência de Recursos Humanos",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:15:26"
+    },
+    {
+      "index": 10,
+      "cdchamado": "REQ-214703",
+      "setor": "06.00.000 / NIT - Núcleo de Inovação e Tecnologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:16:02"
+    },
+    {
+      "index": 11,
+      "cdchamado": "REQ-214705",
+      "setor": "06.00.000 / Ouvidoria",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:16:44"
+    },
+    {
+      "index": 12,
+      "cdchamado": "REQ-214706",
+      "setor": "06.00.000 / Protocolo",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:17:21"
+    },
+    {
+      "index": 13,
+      "cdchamado": "REQ-214707",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:17:58"
+    },
+    {
+      "index": 14,
+      "cdchamado": "REQ-214708",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:18:38"
+    },
+    {
+      "index": 15,
+      "cdchamado": "REQ-214709",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:19:15"
+    },
+    {
+      "index": 16,
+      "cdchamado": "REQ-214710",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:19:51"
+    },
+    {
+      "index": 17,
+      "cdchamado": "REQ-214711",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:20:26"
+    },
+    {
+      "index": 18,
+      "cdchamado": "REQ-214712",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:21:14"
+    },
+    {
+      "index": 19,
+      "cdchamado": "REQ-214713",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:21:50"
+    },
+    {
+      "index": 20,
+      "cdchamado": "REQ-214714",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:22:25"
+    },
+    {
+      "index": 21,
+      "cdchamado": "REQ-214715",
+      "setor": "06.00.000 / GRH - Gerência de Recursos Humanos",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:23:03"
+    },
+    {
+      "index": 22,
+      "cdchamado": "REQ-214716",
+      "setor": "06.00.000 / NIT - Núcleo de Inovação e Tecnologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:23:42"
+    },
+    {
+      "index": 23,
+      "cdchamado": "REQ-214717",
+      "setor": "06.00.000 / Ouvidoria",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:24:19"
+    },
+    {
+      "index": 24,
+      "cdchamado": "REQ-214718",
+      "setor": "06.00.000 / Protocolo",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:24:56"
+    },
+    {
+      "index": 25,
+      "cdchamado": "REQ-214719",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:25:33"
+    },
+    {
+      "index": 26,
+      "cdchamado": "REQ-214720",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:26:09"
+    },
+    {
+      "index": 27,
+      "cdchamado": "REQ-214721",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:26:45"
+    },
+    {
+      "index": 28,
+      "cdchamado": "REQ-214722",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:27:21"
+    },
+    {
+      "index": 29,
+      "cdchamado": "REQ-214724",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:27:57"
+    },
+    {
+      "index": 30,
+      "cdchamado": "REQ-214726",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:28:35"
+    },
+    {
+      "index": 31,
+      "cdchamado": "REQ-214729",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:29:17"
+    },
+    {
+      "index": 32,
+      "cdchamado": "REQ-214731",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:29:54"
+    },
+    {
+      "index": 33,
+      "cdchamado": "REQ-214733",
+      "setor": "06.00.000 / GRH - Gerência de Recursos Humanos",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:30:30"
+    },
+    {
+      "index": 34,
+      "cdchamado": "REQ-214734",
+      "setor": "06.00.000 / NIT - Núcleo de Inovação e Tecnologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:31:07"
+    },
+    {
+      "index": 35,
+      "cdchamado": "REQ-214735",
+      "setor": "06.00.000 / Ouvidoria",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:31:43"
+    },
+    {
+      "index": 36,
+      "cdchamado": "REQ-214737",
+      "setor": "06.00.000 / Protocolo",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:32:21"
+    },
+    {
+      "index": 37,
+      "cdchamado": "REQ-214739",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:32:57"
+    },
+    {
+      "index": 38,
+      "cdchamado": "REQ-214742",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:33:33"
+    },
+    {
+      "index": 39,
+      "cdchamado": "REQ-214744",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:34:12"
+    },
+    {
+      "index": 40,
+      "cdchamado": "REQ-214745",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:34:48"
+    },
+    {
+      "index": 41,
+      "cdchamado": "REQ-214746",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:35:24"
+    },
+    {
+      "index": 42,
+      "cdchamado": "REQ-214747",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:36:01"
+    },
+    {
+      "index": 43,
+      "cdchamado": "REQ-214748",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:36:38"
+    },
+    {
+      "index": 44,
+      "cdchamado": "REQ-214749",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:37:15"
+    },
+    {
+      "index": 45,
+      "cdchamado": "REQ-214750",
+      "setor": "06.00.000 / GRH - Gerência de Recursos Humanos",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:37:51"
+    },
+    {
+      "index": 46,
+      "cdchamado": "REQ-214751",
+      "setor": "06.00.000 / NIT - Núcleo de Inovação e Tecnologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:38:28"
+    },
+    {
+      "index": 47,
+      "cdchamado": "REQ-214752",
+      "setor": "06.00.000 / Ouvidoria",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:39:07"
+    },
+    {
+      "index": 48,
+      "cdchamado": "REQ-214753",
+      "setor": "06.00.000 / Protocolo",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:39:47"
+    },
+    {
+      "index": 49,
+      "cdchamado": "REQ-214755",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:40:25"
+    },
+    {
+      "index": 50,
+      "cdchamado": "REQ-214756",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:41:00"
+    },
+    {
+      "index": 51,
+      "cdchamado": "REQ-214757",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:41:35"
+    },
+    {
+      "index": 52,
+      "cdchamado": "REQ-214771",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:50:17"
+    },
+    {
+      "index": 53,
+      "cdchamado": "REQ-214772",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:50:55"
+    },
+    {
+      "index": 54,
+      "cdchamado": "REQ-214773",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:51:32"
+    },
+    {
+      "index": 55,
+      "cdchamado": "REQ-214774",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:52:08"
+    },
+    {
+      "index": 56,
+      "cdchamado": "REQ-214775",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:52:44"
+    },
+    {
+      "index": 57,
+      "cdchamado": "REQ-214776",
+      "setor": "06.00.000 / GRH - Gerência de Recursos Humanos",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:53:22"
+    },
+    {
+      "index": 58,
+      "cdchamado": "REQ-214777",
+      "setor": "06.00.000 / NIT - Núcleo de Inovação e Tecnologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:53:59"
+    },
+    {
+      "index": 59,
+      "cdchamado": "REQ-214778",
+      "setor": "06.00.000 / Ouvidoria",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:54:35"
+    },
+    {
+      "index": 60,
+      "cdchamado": "REQ-214779",
+      "setor": "06.00.000 / Protocolo",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:55:14"
+    },
+    {
+      "index": 61,
+      "cdchamado": "REQ-214780",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:55:50"
+    },
+    {
+      "index": 62,
+      "cdchamado": "REQ-214781",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:56:27"
+    },
+    {
+      "index": 63,
+      "cdchamado": "REQ-214782",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:57:03"
+    },
+    {
+      "index": 64,
+      "cdchamado": "REQ-214784",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:57:40"
+    },
+    {
+      "index": 65,
+      "cdchamado": "REQ-214785",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:58:17"
+    },
+    {
+      "index": 66,
+      "cdchamado": "REQ-214786",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 18:58:53"
+    },
+    {
+      "index": 67,
+      "cdchamado": "REQ-214787",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 18:59:29"
+    },
+    {
+      "index": 68,
+      "cdchamado": "REQ-214788",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:00:06"
+    },
+    {
+      "index": 69,
+      "cdchamado": "REQ-214789",
+      "setor": "06.00.000 / GRH - Gerência de Recursos Humanos",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 19:00:43"
+    },
+    {
+      "index": 70,
+      "cdchamado": "REQ-214790",
+      "setor": "06.00.000 / NIT - Núcleo de Inovação e Tecnologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:01:20"
+    },
+    {
+      "index": 71,
+      "cdchamado": "REQ-214791",
+      "setor": "06.00.000 / Ouvidoria",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 19:01:56"
+    },
+    {
+      "index": 72,
+      "cdchamado": "REQ-214792",
+      "setor": "06.00.000 / Protocolo",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:02:33"
+    },
+    {
+      "index": 73,
+      "cdchamado": "REQ-214793",
+      "setor": "06.00.000 / Almoxarifado",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 19:03:10"
+    },
+    {
+      "index": 74,
+      "cdchamado": "REQ-214794",
+      "setor": "06.00.000 / Fonoaudiologia",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:03:47"
+    },
+    {
+      "index": 75,
+      "cdchamado": "REQ-214795",
+      "setor": "06.00.000 / Gabinete",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 19:04:23"
+    },
+    {
+      "index": 76,
+      "cdchamado": "REQ-214796",
+      "setor": "06.00.000 / GAD - Gerência De Administração",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:05:00"
+    },
+    {
+      "index": 77,
+      "cdchamado": "REQ-214797",
+      "setor": "06.00.000 / GAIR - Gerência de Articulação e Integração Regional",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 19:05:39"
+    },
+    {
+      "index": 78,
+      "cdchamado": "REQ-214798",
+      "setor": "06.00.000 / GED - Gerência de Educação",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:06:16"
+    },
+    {
+      "index": 79,
+      "cdchamado": "REQ-214799",
+      "setor": "06.00.000 / GIN - Gerência de Infraestrutura",
+      "servico": "Rede Local",
+      "titulo": "Mapeamento de pasta de rede",
+      "timestamp": "2026-11-30 19:06:53"
+    },
+    {
+      "index": 80,
+      "cdchamado": "REQ-214800",
+      "setor": "06.00.000 / GOP - Gerência de Operações",
+      "servico": "Scanner",
+      "titulo": "Configuração de scanner",
+      "timestamp": "2026-11-30 19:07:33"
+    }
+  ],
+  "failed": []
+}
