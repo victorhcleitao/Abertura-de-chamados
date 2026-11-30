@@ -1,9 +1,9 @@
-# Source Generated with Decompyle++
-# File: qualitor_automation.pyc (Python 3.12)
+# Restored from bytecode disassembly (Python 3.12)
+# File: qualitor_automation.py
 
-'''Qualitor Web Automation ÔÇö Core module
+"""Qualitor Web Automation - Core module
 Headless Selenium automation for opening chamados on qualitor web
-'''
+"""
 import os
 import sys
 import time
@@ -15,7 +15,6 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import queue
 from selenium import webdriver
-import selenium.webdriver.edge.webdriver as selenium
 from selenium.webdriver.edge.service import Service as EdgeService
 from selenium.webdriver.edge.options import Options as EdgeOptions
 from selenium.webdriver.common.by import By
@@ -24,26 +23,25 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import Select
 from selenium.common.exceptions import WebDriverException, NoSuchElementException, TimeoutException
 from webdriver_manager.microsoft import EdgeChromiumDriverManager
+
 if getattr(sys, 'frozen', False):
     BASE_DIR = os.path.dirname(sys.executable)
 else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = BASE_DIR
 URL_BASE = 'https://helpdesk-sme.netcenter.com.br'
-URL_LOGIN = f'''{URL_BASE}/login.php'''
+URL_LOGIN = f'{URL_BASE}/login.php'
+
 from service_tree import SERVICE_TREE
 from cres_list import CRES
 
+
 class QualitorAutomation:
-    
-    def __init__(self, usuario, senha, headless, output_dir, progress_callback, user_data_dir, driver_path, worker_name = (None, None, True, 'services_dump_v9', None, None, None, '')):
-        if not usuario:
-            usuario
-        self.usuario = os.environ.get('QUALITOR_USER', '')
-        if not senha:
-            senha
-        self.senha = os.environ.get('QUALITOR_PASS', '')
-        if not self.usuario or self.senha:
+
+    def __init__(self, usuario=None, senha=None, headless=True, output_dir='services_dump_v9', progress_callback=None, user_data_dir=None, driver_path=None, worker_name=''):
+        self.usuario = usuario or os.environ.get('QUALITOR_USER', '')
+        self.senha = senha or os.environ.get('QUALITOR_PASS', '')
+        if not self.usuario or not self.senha:
             raise ValueError('Credenciais nao fornecidas. Defina QUALITOR_USER e QUALITOR_PASS ou passe usuario/senha.')
         self.headless = headless
         self.output_dir = os.path.join(DATA_DIR, output_dir)
@@ -58,7 +56,6 @@ class QualitorAutomation:
         self._setup_log_file()
         self._log('QualitorAutomation inicializado')
 
-    
     def _setup_log_file(self):
         try:
             log_dir = os.path.join(DATA_DIR, 'logs')
@@ -223,141 +220,830 @@ class QualitorAutomation:
         self._log('Menu navegado com sucesso')
         return True
 
-    def set_contact_and_load_services(self, contact_id = ('261',)):
-        self._log(f'''Configurando contato {contact_id}...''')
+    def set_contact_and_load_services(self, contact_id='261'):
+        self._log(f'Configurando contato {contact_id}...')
         contato_ok = False
         for attempt in range(5):
-            self.driver.execute_script(f'''\n                var c = document.getElementById(\'cdcontato\');\n                if (c) {{\n                    c.value = \'{contact_id}\';\n                    c.dispatchEvent(new Event(\'blur\'));\n                    if (typeof objcdcontato !== \'undefined\' && objcdcontato.searchMultiValues)\n                        objcdcontato.searchMultiValues();\n                }}\n            ''')
+            self.driver.execute_script(f"""
+                var c = document.getElementById('cdcontato');
+                if (c) {{
+                    c.value = '{contact_id}';
+                    c.dispatchEvent(new Event('blur'));
+                    if (typeof objcdcontato !== 'undefined' && objcdcontato.searchMultiValues)
+                        objcdcontato.searchMultiValues();
+                }}
+            """)
             time.sleep(1)
             val = self.driver.execute_script("return document.getElementById('cdcontato') ? document.getElementById('cdcontato').value : null;")
-            if not str(val) == str(contact_id):
-                continue
-            contato_ok = True
-            range(5)
+            if str(val) == str(contact_id):
+                contato_ok = True
+                break
         if not contato_ok:
             self._log('AVISO: nao foi possivel definir contato, tentando mesmo assim...')
         self.driver.execute_script("if (typeof processPesquisa === 'function') processPesquisa();")
         svc_count = 0
         for _ in range(30):
             time.sleep(1)
-            svc_count = self.driver.execute_script('\n                var div = document.getElementById(\'divServicos\');\n                if (!div) return -1;\n                return div.querySelectorAll(\'[id^="btnActionService"]\').length;\n            ')
-            if not svc_count:
-                continue
-            if not svc_count > 0:
-                continue
-            self._log(f'''{svc_count} servicos carregados''')
-            
-            return range(30), svc_count
+            svc_count = self.driver.execute_script("""
+                var div = document.getElementById('divServicos');
+                if (!div) return -1;
+                return div.querySelectorAll('[id^="btnActionService"]').length;
+            """)
+            if svc_count and svc_count > 0:
+                self._log(f'{svc_count} servicos carregados')
+                return svc_count
         raise RuntimeError('Nenhum servico carregado apos contato')
 
-    
     def click_service_by_id(self, service_cd):
-        '''Click a service button by its cd (e.g. 5 = Manutencao de Ambiente).'''
-        self.driver.execute_script(f'''\n            var btn = document.getElementById(\'btnActionService{service_cd}\');\n            if (btn) {{\n                eval(btn.getAttribute(\'onclick\'));\n            }}\n        ''')
+        self.driver.execute_script(f"""
+            var btn = document.getElementById('btnActionService{service_cd}');
+            if (btn) {{
+                eval(btn.getAttribute('onclick'));
+            }}
+        """)
         time.sleep(1.5)
 
-    
     def click_service_path(self, service_path):
-        '''Navigate service tree by path, clicking parent nodes to expand to leaf.'''
-        pass
-    # WARNING: Decompyle incomplete
+        parents = service_path[:-1] if len(service_path) > 1 else []
+        for cd in parents:
+            try:
+                self.driver.switch_to.window(self.main_handle)
+                self.driver.switch_to.default_content()
+                iframe = self.driver.find_element(By.ID, 'framePrincipal')
+                self.driver.switch_to.frame(iframe)
+            except Exception:
+                pass
+            self._log(f'Aguardando servico pai {cd}...')
+            self._wait_for_condition(
+                lambda: self.driver.execute_script(f"return !!document.getElementById('btnActionService{cd}');"),
+                timeout=20,
+                desc=f'btnActionService{cd} present'
+            )
+            self._log(f'Clicando servico pai {cd}...')
+            self.driver.execute_script(f"""
+                window.hasGatewayServicoBefore = false;
+                window.hasGatewayServicoAfter = false;
+                var btn = document.getElementById('btnActionService{cd}');
+                if (btn) {{
+                    var oc = btn.getAttribute('onclick');
+                    if (oc) eval(oc);
+                    else btn.click();
+                }} else if (typeof searchService === 'function') {{
+                    searchService({cd}, 1, true, false, '');
+                }}
+            """)
+            time.sleep(1.0)
+            self._wait_for_condition(
+                lambda: self.driver.execute_script("return (typeof hasActiveRequest !== 'function' || !hasActiveRequest());"),
+                timeout=15,
+                desc='after parent click'
+            )
+            time.sleep(0.5)
+        return True
 
-    
     def open_form_for_leaf(self, leaf_cd):
-        '''Click leaf service and switch to the viewQForm popup window.'''
-        pass
-    # WARNING: Decompyle incomplete
+        for h in self.driver.window_handles:
+            if h != self.main_handle:
+                try:
+                    self.driver.switch_to.window(h)
+                    if 'viewQForm' in self.driver.current_url:
+                        self.form_handle = h
+                        self._log(f'Formulario ja aberto: {self.driver.current_url[:100]}...')
+                        return True
+                except Exception:
+                    pass
 
-    
+        try:
+            self.driver.switch_to.window(self.main_handle)
+            self.driver.switch_to.default_content()
+            iframe = self.driver.find_element(By.ID, 'framePrincipal')
+            self.driver.switch_to.frame(iframe)
+        except Exception:
+            pass
+
+        self._log(f'Aguardando botao do servico folha {leaf_cd}...')
+        btn_present = self._wait_for_condition(
+            lambda: self.driver.execute_script(f"return !!document.getElementById('btnActionService{leaf_cd}');"),
+            timeout=25,
+            interval=0.5,
+            desc=f'btnActionService{leaf_cd} present'
+        )
+        if not btn_present:
+            div_info = self.driver.execute_script("""
+                var div = document.getElementById('divServicos');
+                if (!div) return 'divServicos null';
+                var btns = Array.from(div.querySelectorAll('[id^="btnActionService"]')).map(function(b) {
+                    return b.id + '(' + b.innerText.trim() + ')';
+                });
+                return btns.join(', ');
+            """)
+            self._log(f'Botoes presentes em divServicos: {div_info}')
+            raise RuntimeError(f'Botao do servico folha {leaf_cd} nao apareceu em divServicos!')
+
+        old_handles = set(self.driver.window_handles)
+        self._log(f'Clicando servico folha {leaf_cd}...')
+        self.driver.execute_script(f"""
+            window.hasGatewayServicoBefore = false;
+            window.hasGatewayServicoAfter = false;
+            var btn = document.getElementById('btnActionService{leaf_cd}');
+            if (btn) {{
+                var oc = btn.getAttribute('onclick');
+                if (oc) eval(oc);
+                else btn.click();
+            }}
+        """)
+
+        form_handle = None
+        for _ in range(40):
+            time.sleep(0.5)
+            new_handles = set(self.driver.window_handles) - old_handles
+            for nh in new_handles:
+                try:
+                    self.driver.switch_to.window(nh)
+                    if 'viewQForm' in self.driver.current_url or 'about:blank' in self.driver.current_url:
+                        form_handle = nh
+                        break
+                except Exception:
+                    pass
+            if form_handle:
+                break
+            for h in self.driver.window_handles:
+                if h != self.main_handle:
+                    try:
+                        self.driver.switch_to.window(h)
+                        if 'viewQForm' in self.driver.current_url:
+                            form_handle = h
+                            break
+                    except Exception:
+                        pass
+            if form_handle:
+                break
+
+        if not form_handle:
+            self._log(f'AVISO: retry click servico folha {leaf_cd}...')
+            try:
+                self.driver.switch_to.window(self.main_handle)
+                self.driver.switch_to.default_content()
+                iframe = self.driver.find_element(By.ID, 'framePrincipal')
+                self.driver.switch_to.frame(iframe)
+            except Exception:
+                pass
+            self.driver.execute_script(f"""
+                window.hasGatewayServicoBefore = false;
+                window.hasGatewayServicoAfter = false;
+                var btn = document.getElementById('btnActionService{leaf_cd}');
+                if (btn) {{
+                    var oc = btn.getAttribute('onclick');
+                    if (oc) eval(oc);
+                    else btn.click();
+                }}
+            """)
+            for _ in range(30):
+                time.sleep(0.5)
+                for h in self.driver.window_handles:
+                    if h != self.main_handle:
+                        try:
+                            self.driver.switch_to.window(h)
+                            if 'viewQForm' in self.driver.current_url or 'about:blank' in self.driver.current_url:
+                                form_handle = h
+                                break
+                        except Exception:
+                            pass
+                if form_handle:
+                    break
+
+        if not form_handle:
+            raise RuntimeError(f'Nenhuma janela de formulario aberta para servico {leaf_cd}')
+
+        self.form_handle = form_handle
+        self.driver.switch_to.window(self.form_handle)
+        self._wait_for_condition(
+            lambda: 'viewQForm' in self.driver.current_url and 'about:blank' not in self.driver.current_url,
+            timeout=15,
+            desc='form url'
+        )
+        self._log(f'Formulario aberto: {self.driver.current_url[:100]}...')
+        return True
+
     def fill_form(self, tipo, cre_value, school_value, titulo, descricao):
-        '''Fill viewQForm fields with full AJAX request synchronization.'''
-        pass
-    # WARNING: Decompyle incomplete
+        self._wait_for_condition(
+            lambda: len(self.driver.find_elements(By.ID, 'fldTipo')) > 0,
+            timeout=15,
+            desc='fldTipo'
+        )
+        self._wait_for_condition(
+            lambda: (self.driver.execute_script("return (typeof hasActiveRequest !== 'function' || !hasActiveRequest()) && (typeof firstLoadForm === 'undefined' || !firstLoadForm);")),
+            timeout=15,
+            desc='form initial settlement'
+        )
+        time.sleep(1.0)
 
-    
+        set_select_js = """
+            window._sf_setSelect = function(id, val) {
+                var el = document.getElementById(id);
+                if (!el) return { error: id + ' not found' };
+                
+                var found = false;
+                var padded = val.toString().padStart(2, '0');
+                var stripped = parseInt(val, 10).toString();
+                
+                for (var i = 0; i < el.options.length; i++) {
+                    var ov = el.options[i].value;
+                    if (ov == val || ov == padded || ov == stripped) {
+                        el.selectedIndex = i;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    for (var i = 0; i < el.options.length; i++) {
+                        var ot = el.options[i].text.toLowerCase();
+                        if (ot.includes(padded + 'ª') || ot.includes(stripped + 'ª') || ot.startsWith(padded) || ot.startsWith(stripped)) {
+                            el.selectedIndex = i;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                if (found) {
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (typeof $j !== 'undefined') $j(el).trigger('change');
+                    return { ok: true, val: el.value, text: el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : '' };
+                }
+                return { error: 'option ' + val + ' not found in ' + id };
+            };
+        """
+        self.driver.execute_script(set_select_js)
+
+        res_tipo = self.driver.execute_script(f"return window._sf_setSelect('fldTipo', '{tipo}');")
+        self._log(f'fldTipo: {res_tipo}')
+        self._wait_for_condition(
+            lambda: self.driver.execute_script("return (typeof hasActiveRequest !== 'function' || !hasActiveRequest());"),
+            timeout=10,
+            desc='after fldTipo change'
+        )
+        time.sleep(0.8)
+
+        res_cre = self.driver.execute_script(f"return window._sf_setSelect('fldCentroCusto', '{cre_value}');")
+        self._log(f'fldCentroCusto: {res_cre}')
+        self._wait_for_condition(
+            lambda: self.driver.execute_script("return (typeof hasActiveRequest !== 'function' || !hasActiveRequest());"),
+            timeout=10,
+            desc='after fldCentroCusto change'
+        )
+        time.sleep(1.0)
+
+        self._wait_for_condition(
+            lambda: self.driver.execute_script(f"""
+                var sel = document.getElementById('fldDepartamento');
+                if (!sel) return false;
+                var opts = sel.querySelectorAll('option[value="{school_value}"]');
+                return opts.length > 0;
+            """),
+            timeout=15,
+            desc='fldDepartamento options'
+        )
+
+        res_dept = self.driver.execute_script(f"return window._sf_setSelect('fldDepartamento', '{school_value}');")
+        self._log(f'fldDepartamento: {res_dept}')
+        self._wait_for_condition(
+            lambda: self.driver.execute_script("return (typeof hasActiveRequest !== 'function' || !hasActiveRequest());"),
+            timeout=10,
+            desc='after fldDepartamento change'
+        )
+        time.sleep(0.5)
+
+        esc_titulo = titulo.replace('\\', '\\\\').replace("'", "\\'").replace('\n', '\\n')
+        esc_desc = descricao.replace('\\', '\\\\').replace("'", "\\'").replace('\n', '\\n')
+        self.driver.execute_script(f"""
+            var el = document.getElementById('fldTitulo');
+            if (el) {{ el.value = '{esc_titulo}'; el.dispatchEvent(new Event('change')); }}
+            var ed = document.getElementById('fldDescricao');
+            if (ed) {{ ed.value = '{esc_desc}'; ed.dispatchEvent(new Event('change')); }}
+        """)
+        time.sleep(0.5)
+
+        vals = self.driver.execute_script("""
+            function g(id) {
+                var el = document.getElementById(id);
+                if (!el) return 'N/A';
+                if (el.tagName === 'SELECT') {
+                    return el.selectedIndex >= 0 && el.options[el.selectedIndex] ? el.options[el.selectedIndex].value : '';
+                }
+                return el.value || '';
+            }
+            return {
+                tipo: g('fldTipo'),
+                cre: g('fldCentroCusto'),
+                dept: g('fldDepartamento'),
+                titulo: g('fldTitulo')
+            };
+        """)
+        self._log(f'Pre-submit: {json.dumps(vals)}')
+
+        if not vals.get('cre'):
+            raise RuntimeError(f'Campo Coordenadoria Regional (fldCentroCusto) nao foi selecionado! Valor={cre_value}')
+        if not vals.get('dept'):
+            raise RuntimeError(f'Campo Escola/Departamento (fldDepartamento) nao foi selecionado! Valor={school_value}')
+
+        return True
+
     def _detect_dialog(self):
-        '''Detect confirmation dialog.'''
-        return self.driver.execute_script('\n            var qalert = document.querySelector(\'#divAlert\');\n            if (qalert && qalert.style.display !== \'none\' && qalert.offsetParent !== null && qalert.innerText.trim().length > 0) {\n                return qalert.innerText.trim();\n            }\n            var all = document.querySelectorAll(\'.modal.show, .modal:not([style*="display: none"]), [class*="alert"]\');\n            for (var i = 0; i < all.length; i++) {\n                if (all[i].innerText.trim().length > 0) return all[i].innerText.trim();\n            }\n            return null;\n        ')
+        return self.driver.execute_script('''
+            var qalert = document.querySelector('#divAlert');
+            if (qalert && qalert.style.display !== 'none' && qalert.offsetParent !== null && qalert.innerText.trim().length > 0) {
+                return qalert.innerText.trim();
+            }
+            var all = document.querySelectorAll('.modal.show, .modal:not([style*="display: none"]), [class*="alert"]');
+            for (var i = 0; i < all.length; i++) {
+                if (all[i].innerText.trim().length > 0) return all[i].innerText.trim();
+            }
+            return null;
+        ''')
 
-    
     def _click_dialog_confirm(self):
-        '''Click Sim or OK on confirmation dialog.'''
-        return self.driver.execute_script('\n            var btn = document.getElementById(\'btnYES\');\n            if (btn && btn.offsetParent !== null) {\n                btn.disabled = false;\n                btn.removeAttribute(\'disabled\');\n                eval(btn.getAttribute(\'onclick\'));\n                return true;\n            }\n            var dialog = document.querySelector(\'#divAlert, .modal.show, .modal:not([style*="display: none"]), [id*="Alert"], [id*="Dialog"]\');\n            if (dialog && dialog.offsetParent !== null) {\n                var btns = dialog.querySelectorAll(\'button, a, input[type="button"], input[type="submit"]\');\n                for (var i = 0; i < btns.length; i++) {\n                    var t = (btns[i].innerText || btns[i].value || \'\').trim().toLowerCase();\n                    if (t === \'sim\' || t === \'ok\' || t === \'confirmar\') {\n                        btns[i].disabled = false;\n                        btns[i].removeAttribute(\'disabled\');\n                        btns[i].click();\n                        return true;\n                    }\n                }\n            }\n            var all = document.querySelectorAll(\'button, a, input[type="button"], input[type="submit"]\');\n            for (var i = 0; i < all.length; i++) {\n                var t = (all[i].innerText || all[i].value || \'\').trim().toLowerCase();\n                if ((t === \'sim\' || t === \'confirmar\') && all[i].offsetParent !== null) {\n                    all[i].disabled = false;\n                    all[i].removeAttribute(\'disabled\');\n                    all[i].click();\n                    return true;\n                }\n            }\n            return false;\n        ')
+        return self.driver.execute_script('''
+            var btn = document.getElementById('btnYES');
+            if (btn && btn.offsetParent !== null) {
+                btn.disabled = false;
+                btn.removeAttribute('disabled');
+                eval(btn.getAttribute('onclick'));
+                return true;
+            }
+            var dialog = document.querySelector('#divAlert, .modal.show, .modal:not([style*="display: none"]), [id*="Alert"], [id*="Dialog"]');
+            if (dialog && dialog.offsetParent !== null) {
+                var btns = dialog.querySelectorAll('button, a, input[type="button"], input[type="submit"]');
+                for (var i = 0; i < btns.length; i++) {
+                    var t = (btns[i].innerText || btns[i].value || '').trim().toLowerCase();
+                    if (t === 'sim' || t === 'ok' || t === 'confirmar') {
+                        btns[i].disabled = false;
+                        btns[i].removeAttribute('disabled');
+                        btns[i].click();
+                        return true;
+                    }
+                }
+            }
+            var all = document.querySelectorAll('button, a, input[type="button"], input[type="submit"]');
+            for (var i = 0; i < all.length; i++) {
+                var t = (all[i].innerText || all[i].value || '').trim().toLowerCase();
+                if ((t === 'sim' || t === 'confirmar') && all[i].offsetParent !== null) {
+                    all[i].disabled = false;
+                    all[i].removeAttribute('disabled');
+                    all[i].click();
+                    return true;
+                }
+            }
+            return false;
+        ''')
 
-    
     def _find_chamado_window(self):
-        '''Find the cadastro_chamado window.'''
         for _ in range(30):
             time.sleep(0.5)
             for h in self.driver.window_handles:
-                if not h != self.main_handle:
+                if h == self.main_handle:
                     continue
-                if not h != self.form_handle:
+                if h == self.form_handle:
                     continue
-                self.driver.switch_to.window(h)
-                if 'cadastro_chamado' in self.driver.current_url:
-                    
-                    
-                    return range(30), self.driver.window_handles, h
-        pass
+                try:
+                    self.driver.switch_to.window(h)
+                    if 'cadastro_chamado' in self.driver.current_url:
+                        return h
+                except Exception:
+                    continue
+        return None
 
-    
-    def submit_and_confirm(self, fechar_chamado, service_name = (False, '')):
-        '''Submit form, handle confirmation dialog, switch to chamado window, click Iniciar, optionally close.'''
-        pass
-    # WARNING: Decompyle incomplete
+    def submit_and_confirm(self, fechar_chamado=False, service_name=''):
+        self._log('Submetendo formulario...')
+        self.driver.execute_script("""
+            var btn = document.querySelector('button[id*="btncomponent"]');
+            if (btn) {
+                btn.disabled = false;
+                btn.removeAttribute('disabled');
+                if (typeof processButton === 'function') processButton(btn);
+                else btn.click();
+            }
+        """)
 
-    
-    def close_chamado_in_window(self, service_name = ('',)):
-        '''Close/conclude currently open chamado in cadastro_chamado.php.'''
-        pass
-    # WARNING: Decompyle incomplete
+        dialog_text = self._wait_for_condition(
+            self._detect_dialog,
+            timeout=20,
+            desc='dialog'
+        )
 
-    
-    def close_existing_chamado(self, cdchamado, service_name = ('',)):
-        '''Navigate to an existing chamado by ID, start attendance if needed, and close it.'''
-        pass
-    # WARNING: Decompyle incomplete
+        if dialog_text:
+            self._log(f'Dialogo: {dialog_text[:120]}...')
+            d_low = dialog_text.lower()
+            if 'alerta' in d_low or 'erro' in d_low or 'selecione' in d_low or 'obrigat' in d_low:
+                self._click_dialog_confirm()
+                raise RuntimeError(f'Qualitor rejeitou o formulario com alerta: {dialog_text.strip()}')
+            elif 'gerado com sucesso' in d_low or 'deseja visualiz' in d_low or 'confirma' in d_low:
+                self._log('Confirmacao detectada, clicando Sim...')
+                self._click_dialog_confirm()
+            else:
+                self._log('Dialogo desconhecido, tentando confirmar...')
+                self._click_dialog_confirm()
+        else:
+            self._log('AVISO: dialogo nao detectado, tentando clicar confirmacao...')
+            self._click_dialog_confirm()
 
-    
+        self._log('Aguardando janela do chamado...')
+        chamado_handle = self._find_chamado_window()
+        if not chamado_handle:
+            raise RuntimeError('Janela do chamado nao encontrada!')
+
+        self.driver.switch_to.window(chamado_handle)
+        self._log(f'Janela do chamado aberta: {self.driver.current_url}')
+
+        self._wait_for_condition(
+            lambda: self.driver.execute_script("return document.readyState === 'complete';"),
+            timeout=15,
+            desc='chamado page ready'
+        )
+
+        btn_started = False
+        has_btn = False
+
+        for _ in range(25):
+            time.sleep(0.5)
+            try:
+                has_btn = self.driver.execute_script("return !!document.getElementById('btnStart');")
+                if has_btn:
+                    break
+            except Exception:
+                pass
+            try:
+                iframe = self.driver.find_element(By.ID, 'framePrincipal')
+                self.driver.switch_to.frame(iframe)
+                has_btn = self.driver.execute_script("return !!document.getElementById('btnStart');")
+                if has_btn:
+                    break
+                self.driver.switch_to.default_content()
+            except Exception:
+                try:
+                    self.driver.switch_to.default_content()
+                except Exception:
+                    pass
+
+        if has_btn:
+            self._log('Iniciando atendimento do chamado (atribuindo ao usuario logado)...')
+            self.driver.execute_script("""
+                var b = document.getElementById('btnStart');
+                if (b) {
+                    b.disabled = false;
+                    b.removeAttribute('disabled');
+                    b.click();
+                } else if (typeof checkScreenData === 'function') {
+                    checkScreenData(function(){ insertAcompanhamento(undefined, undefined, 1); });
+                } else if (typeof processStart === 'function') {
+                    processStart();
+                }
+            """)
+
+            def _check_attendance_done():
+                return self.driver.execute_script("""
+                    var ajaxActive = 0;
+                    if (typeof Ajax !== 'undefined' && Ajax.activeRequestCount) ajaxActive += Ajax.activeRequestCount;
+                    if (typeof jQuery !== 'undefined' && jQuery.active) ajaxActive += jQuery.active;
+                    if (typeof hasActiveRequest === 'function' && hasActiveRequest()) ajaxActive += 1;
+
+                    var b = document.getElementById('btnStart');
+                    var resp = document.getElementById('cdresponsavel');
+                    var nm = document.getElementById('nmresponsavel');
+                    var sit = document.getElementById('cdsituacao');
+
+                    var hasResp = (resp && resp.value && resp.value.trim() !== '') || (nm && nm.value && nm.value.trim() !== '');
+                    var isStarted = (sit && (sit.value === '3' || sit.value === '7'));
+                    var btnDisabled = (!b || b.disabled);
+
+                    if (ajaxActive === 0 && (hasResp || isStarted || btnDisabled)) {
+                        return {
+                            done: true,
+                            responsavel: nm ? nm.value.trim() : (resp ? resp.value : ''),
+                            situacao: sit ? sit.value : ''
+                        };
+                    }
+                    return null;
+                """)
+
+            res = self._wait_for_condition(_check_attendance_done, timeout=20, interval=0.5, desc='confirmacao de atendimento')
+            self._click_dialog_confirm()
+            time.sleep(1.5)
+
+            if res and isinstance(res, dict):
+                resp_name = res.get('responsavel', '')
+                self._log(f'Atendimento iniciado com sucesso! Chamado atribuido a: {resp_name or "Usuario logado"}')
+
+            if fechar_chamado:
+                self._log("Opcao 'Fechar chamados' ativada: realizando encerramento do chamado...")
+                self.close_chamado_in_window(service_name=service_name)
+
+            btn_started = True
+        else:
+            self._log('AVISO: btnStart nao encontrado na tela do chamado')
+
+        self._log('Fechando janelas do chamado e formulario...')
+        for h in list(self.driver.window_handles):
+            if h != self.main_handle:
+                try:
+                    self.driver.switch_to.window(h)
+                    self.driver.close()
+                except Exception:
+                    pass
+
+        self.driver.switch_to.window(self.main_handle)
+        self.form_handle = None
+        return True
+
+    def close_chamado_in_window(self, service_name=''):
+        self._log('Processando encerramento do chamado...')
+        already_closed = self.driver.execute_script("""
+            var sit = document.getElementById('cdsituacao');
+            var btnReabrir = document.getElementById('btnNextStatus');
+            var isClosed = (sit && (sit.value === '7' || sit.value === 7)) ||
+                           (btnReabrir && (btnReabrir.innerText || '').toLowerCase().includes('reabrir'));
+            return isClosed;
+        """)
+        if already_closed:
+            self._log('Chamado já está encerrado.')
+            return True
+
+        fill_res = None
+        try:
+            fill_res = self.driver.execute_script("""
+                var svcName = (arguments[0] || '').toLowerCase();
+                if (!svcName) {
+                    var elSvc = document.getElementById('nmservico') || 
+                                document.getElementById('nmservicosolicitacao') || 
+                                document.getElementById('nmtitulochamado');
+                    if (elSvc && elSvc.value) svcName = elSvc.value.toLowerCase();
+                }
+
+                var targetKeyword = 'instala';
+                if (svcName.indexOf('configura') !== -1 || svcName.indexOf('config') !== -1) {
+                    targetKeyword = 'configura';
+                }
+
+                var sel = document.getElementById('cdtipoacompanhamento');
+                var chosenVal = null;
+                var chosenText = null;
+                if (sel && sel.options) {
+                    for (var i = 0; i < sel.options.length; i++) {
+                        var opt = sel.options[i];
+                        var optText = (opt.text || '').toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+                        if (optText.indexOf(targetKeyword) !== -1) {
+                            chosenVal = opt.value;
+                            chosenText = opt.text;
+                            break;
+                        }
+                    }
+                    if (!chosenVal) {
+                        for (var i = 0; i < sel.options.length; i++) {
+                            var opt = sel.options[i];
+                            var optText = (opt.text || '').toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+                            if (optText.indexOf('instala') !== -1) {
+                                chosenVal = opt.value;
+                                chosenText = opt.text;
+                                break;
+                            }
+                        }
+                    }
+                    if (!chosenVal) {
+                        for (var i = 0; i < sel.options.length; i++) {
+                            if (sel.options[i].value === '22' || sel.options[i].value === '4') {
+                                chosenVal = sel.options[i].value;
+                                chosenText = sel.options[i].text;
+                                break;
+                            }
+                        }
+                    }
+                    if (!chosenVal && sel.options.length > 1) {
+                        chosenVal = sel.options[1].value;
+                        chosenText = sel.options[1].text;
+                    }
+
+                    if (chosenVal) {
+                        sel.value = chosenVal;
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }
+
+                var descText = "Chamado realizado com sucesso.";
+                var txtAcomp = document.getElementById('dsacompanhamento');
+                if (txtAcomp) {
+                    txtAcomp.value = descText;
+                    txtAcomp.dispatchEvent(new Event('input', { bubbles: true }));
+                    txtAcomp.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+
+                var ac = document.getElementById('dsacaocorretiva');
+                if (ac && (!ac.value || ac.value.trim() === '')) {
+                    ac.value = descText;
+                    ac.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+
+                var sol = document.getElementById('cdtiposolucao');
+                if (sol && sol.tagName === 'SELECT' && sol.selectedIndex <= 0 && sol.options.length > 1) {
+                    sol.selectedIndex = 1;
+                    sol.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                var meio = document.getElementById('cdmeiosolucao');
+                if (meio && meio.tagName === 'SELECT' && meio.selectedIndex <= 0 && meio.options.length > 1) {
+                    meio.selectedIndex = 1;
+                    meio.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+
+                return {
+                    chosenText: chosenText,
+                    chosenVal: chosenVal,
+                    targetKeyword: targetKeyword,
+                    descSet: txtAcomp ? txtAcomp.value : null
+                };
+            """, service_name)
+        except Exception as e:
+            self._log(f'Aviso ao preencher acompanhamento: {e}')
+
+        if fill_res:
+            self._log(f"Acompanhamento definido: '{fill_res.get('chosenText')}' (ID {fill_res.get('chosenVal')}), Descrição: '{fill_res.get('descSet')}'")
+
+        btn_present = self._wait_for_condition(
+            lambda: self.driver.execute_script("return !!document.getElementById('btnClose');"),
+            timeout=15,
+            desc='btnClose present'
+        )
+        if not btn_present:
+            self._log('AVISO: Botao Encerrar (btnClose) nao encontrado.')
+            return False
+
+        self.driver.execute_script("""
+            var b = document.getElementById('btnClose');
+            if (b) {
+                b.disabled = false;
+                b.removeAttribute('disabled');
+                if (typeof checkScreenData === 'function' && typeof verifyCloseChamado === 'function') {
+                    checkScreenData(verifyCloseChamado);
+                } else if (typeof verifyCloseChamado === 'function') {
+                    verifyCloseChamado();
+                } else if (typeof closeChamado === 'function') {
+                    closeChamado();
+                } else {
+                    b.click();
+                }
+            }
+        """)
+        time.sleep(1.0)
+
+        has_manual = self.driver.execute_script("""
+            var w = document.getElementById('divPrevisaoManualTermino');
+            return w && w.style.display !== 'none';
+        """)
+        if has_manual:
+            self._log('Janela de previsao manual detectada, confirmando...')
+            self.driver.execute_script("""
+                if (typeof proceedClose === 'function') proceedClose();
+            """)
+            time.sleep(1.0)
+
+        for _ in range(10):
+            d_text = self._detect_dialog()
+            if d_text:
+                self._log(f'Confirmando dialogo: {d_text[:100]}...')
+                self._click_dialog_confirm()
+                time.sleep(0.5)
+            else:
+                break
+
+        def _check_closed():
+            return self.driver.execute_script("""
+                var ajaxActive = 0;
+                if (typeof Ajax !== 'undefined' && Ajax.activeRequestCount) ajaxActive += Ajax.activeRequestCount;
+                if (typeof jQuery !== 'undefined' && jQuery.active) ajaxActive += jQuery.active;
+                if (typeof hasActiveRequest === 'function' && hasActiveRequest()) ajaxActive += 1;
+
+                var sit = document.getElementById('cdsituacao');
+                var isClosed = sit && (sit.value === '7' || sit.value === 7);
+                var btnReabrir = document.getElementById('btnNextStatus');
+                var hasReabrir = btnReabrir && (btnReabrir.innerText || '').toLowerCase().includes('reabrir');
+
+                if (ajaxActive === 0 && (isClosed || hasReabrir)) {
+                    return { closed: true, situacao: sit ? sit.value : '7' };
+                }
+                return null;
+            """)
+
+        res = self._wait_for_condition(_check_closed, timeout=20, interval=0.5, desc='confirmacao de encerramento')
+        self._click_dialog_confirm()
+        time.sleep(1.0)
+
+        if res:
+            self._log('Chamado ENCERRADO com sucesso!')
+            return True
+
+        self._log('AVISO: Encerramento processado, prosseguindo...')
+        return False
+
+    def close_existing_chamado(self, cdchamado, service_name=''):
+        self._log(f'Abrindo chamado existente {cdchamado}...')
+        url = f'{URL_BASE}/html/hd/hdchamado/cadastro_chamado.php?cdchamado={cdchamado}'
+        self.driver.get(url)
+
+        self._wait_for_condition(
+            lambda: self.driver.execute_script("return document.readyState === 'complete';"),
+            timeout=15,
+            desc='chamado page ready'
+        )
+        time.sleep(1.5)
+
+        is_already_closed = self.driver.execute_script("""
+            var sit = document.getElementById('cdsituacao');
+            var btnReabrir = document.getElementById('btnNextStatus');
+            return (sit && (sit.value === '7' || sit.value === 7)) ||
+                   (btnReabrir && (btnReabrir.innerText || '').toLowerCase().includes('reabrir'));
+        """)
+        if is_already_closed:
+            self._log(f'Chamado {cdchamado} já está encerrado.')
+            return True
+
+        has_start = self.driver.execute_script("""
+            var b = document.getElementById('btnStart');
+            return b && !b.disabled && (b.innerText || '').toLowerCase().includes('iniciar');
+        """)
+        if has_start:
+            self._log(f'Iniciando atendimento do chamado {cdchamado}...')
+            self.driver.execute_script("""
+                var b = document.getElementById('btnStart');
+                if (b && !b.disabled) {
+                    b.click();
+                } else if (typeof checkScreenData === 'function') {
+                    checkScreenData(function(){ insertAcompanhamento(undefined, undefined, 1); });
+                }
+            """)
+            time.sleep(1.5)
+            self._click_dialog_confirm()
+
+            def _check_attendance_done():
+                return self.driver.execute_script("""
+                    var ajaxActive = 0;
+                    if (typeof Ajax !== 'undefined' && Ajax.activeRequestCount) ajaxActive += Ajax.activeRequestCount;
+                    if (typeof jQuery !== 'undefined' && jQuery.active) ajaxActive += jQuery.active;
+                    if (typeof hasActiveRequest === 'function' && hasActiveRequest()) ajaxActive += 1;
+
+                    var b = document.getElementById('btnStart');
+                    var resp = document.getElementById('cdresponsavel');
+                    var nm = document.getElementById('nmresponsavel');
+                    var sit = document.getElementById('cdsituacao');
+
+                    var hasResp = (resp && resp.value && resp.value.trim() !== '') || (nm && nm.value && nm.value.trim() !== '');
+                    var isStarted = (sit && (sit.value === '3' || sit.value === '7'));
+                    var btnDisabled = (!b || b.disabled);
+
+                    if (ajaxActive === 0 && (hasResp || isStarted || btnDisabled)) {
+                        return true;
+                    }
+                    return null;
+                """)
+
+            self._wait_for_condition(_check_attendance_done, timeout=15, interval=0.5, desc='confirmacao de atendimento')
+            self._click_dialog_confirm()
+            time.sleep(1.0)
+
+        return self.close_chamado_in_window(service_name=service_name)
+
     def _reload_root_services(self, contact_id):
-        '''Clean reload of framePrincipal to reset gateway flags and return to root service tree.'''
         self.driver.switch_to.default_content()
-        self.driver.execute_script("\n            var f = document.getElementById('framePrincipal');\n            if (f) {\n                f.contentWindow.hasGatewayServicoBefore = false;\n                f.contentWindow.hasGatewayServicoAfter = false;\n                f.contentWindow.location.reload();\n            }\n        ")
+        self.driver.execute_script("""
+            var f = document.getElementById('framePrincipal');
+            if (f) {
+                f.contentWindow.hasGatewayServicoBefore = false;
+                f.contentWindow.hasGatewayServicoAfter = false;
+                f.contentWindow.location.reload();
+            }
+        """)
         time.sleep(2.5)
         iframe = self.driver.find_element(By.ID, 'framePrincipal')
         self.driver.switch_to.frame(iframe)
         self.set_contact_and_load_services(contact_id)
 
-    
-    def create_chamado(self, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, fechar_chamado, service_name = ('2', '6', '261', False, '')):
-        '''Full flow to create one chamado.'''
+    def create_chamado(self, service_path, school_value, titulo, descricao, tipo='2', cre_value='6', contact_id='261', fechar_chamado=False, service_name=''):
         leaf_cd = service_path[-1]
         self.set_contact_and_load_services(contact_id)
         self.click_service_path(service_path)
         self.open_form_for_leaf(leaf_cd)
         self.fill_form(tipo, cre_value, school_value, titulo, descricao)
-        self.submit_and_confirm(fechar_chamado = fechar_chamado, service_name = service_name)
+        self.submit_and_confirm(fechar_chamado=fechar_chamado, service_name=service_name)
         self.driver.switch_to.window(self.main_handle)
         self.driver.switch_to.default_content()
-        
         try:
             iframe = self.driver.find_element(By.ID, 'framePrincipal')
             self.driver.switch_to.frame(iframe)
         except Exception:
             pass
 
-
-    
-    def create_multiple(self, count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, parallel, max_workers, fechar_chamado, service_name = ('2', '6', '261', False, 2, False, '')):
-        '''Create multiple chamados ÔÇö sequential (default) or parallel.'''
+    def create_multiple(self, count, service_path, school_value, titulo, descricao, tipo='2', cre_value='6', contact_id='261', parallel=False, max_workers=2, fechar_chamado=False, service_name=''):
         if parallel and count > 1:
-            return self._create_multiple_parallel(count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, max_workers, fechar_chamado = fechar_chamado, service_name = service_name)
-        return self._create_multiple_sequential(count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, fechar_chamado = fechar_chamado, service_name = service_name)
+            return self._create_multiple_parallel(count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, max_workers=max_workers, fechar_chamado=fechar_chamado, service_name=service_name)
+        return self._create_multiple_sequential(count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, fechar_chamado=fechar_chamado, service_name=service_name)
 
-    
     def _create_multiple_sequential(self, count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, fechar_chamado=False, service_name=''):
-        """Create multiple chamados sequentially in one browser session."""
         self.start_browser()
         self.login()
         self.menu_navigate()
@@ -368,7 +1054,7 @@ class QualitorAutomation:
         leaf_cd = service_path[-1]
 
         for i in range(1, count + 1):
-            item_titulo = f"{titulo} ({i}/{count})" if count > 1 else titulo
+            chamado_titulo = f"{titulo} ({i}/{count})" if count > 1 else titulo
             self._log(f"\n--- Chamado {i}/{count} ---")
             try:
                 if i > 1:
@@ -384,8 +1070,10 @@ class QualitorAutomation:
 
                 self.click_service_path(service_path)
                 self.open_form_for_leaf(leaf_cd)
-                self.fill_form(tipo, cre_value, school_value, item_titulo, descricao)
+                self.fill_form(tipo, cre_value, school_value, chamado_titulo, descricao)
                 self.submit_and_confirm(fechar_chamado=fechar_chamado, service_name=service_name)
+                action_str = "aberto e encerrado com sucesso" if fechar_chamado else "concluido"
+                self._log(f"Chamado {i} {action_str}!")
                 completed.append(i)
                 if self.progress:
                     self.progress(f"_PROGRESS:{len(completed)}:{count}")
@@ -414,7 +1102,6 @@ class QualitorAutomation:
         return success
 
     def _create_multiple_parallel(self, count, service_path, school_value, titulo, descricao, tipo, cre_value, contact_id, max_workers=2, fechar_chamado=False, service_name=''):
-        """Create multiple chamados in parallel using worker threads."""
         n_workers = min(count, max_workers)
         action_desc = "abertura e encerramento" if fechar_chamado else "abertura"
         self._log(f"Iniciando {action_desc} de {count} chamado(s) com {n_workers} robô(s) simultâneo(s)...")
@@ -532,12 +1219,8 @@ class QualitorAutomation:
         return success
 
     def close_multiple_chamados(self, chamados_list, parallel=False, max_workers=2):
-        """Close multiple existing chamados sequentially or in parallel."""
-        count = len(chamados_list)
-        if count == 0:
-            return 0
-        if parallel and count > 1:
-            return self._close_multiple_parallel(chamados_list, max_workers)
+        if parallel and len(chamados_list) > 1:
+            return self._close_multiple_parallel(chamados_list, max_workers=max_workers)
         return self._close_multiple_sequential(chamados_list)
 
     def _close_multiple_sequential(self, chamados_list):
@@ -545,24 +1228,27 @@ class QualitorAutomation:
         self._log(f"Iniciando encerramento sequencial de {count} chamado(s)...")
         self.start_browser()
         self.login()
+
         completed = []
         failed = []
-        for i, cd in enumerate(chamados_list, 1):
-            self._log(f"\n--- Encerrando chamado {cd} ({i}/{count}) ---")
+
+        for idx, cd in enumerate(chamados_list, 1):
+            self._log(f"\n--- Fechando Chamado {idx}/{count} (ID {cd}) ---")
             try:
                 self.close_existing_chamado(cd)
                 completed.append(cd)
                 if self.progress:
                     self.progress(f"_PROGRESS:{len(completed)}:{count}")
             except Exception as e:
-                self._log(f"Falha ao encerrar chamado {cd}: {e}")
+                self._log(f"Chamado {cd} FALHOU ao encerrar: {e}")
                 failed.append(cd)
 
-        self._log(f"\n*** TOTAL: {len(completed)}/{count} chamado(s) encerrado(s) com sucesso! ***")
+        success = len(completed)
+        self._log(f"\n*** TOTAL: {success}/{count} chamado(s) encerrado(s) com sucesso! ***")
         if failed:
             self._log(f"Chamados que falharam: {failed}")
             raise RuntimeError(f"{len(failed)} chamado(s) falharam ao encerrar: {failed}")
-        return len(completed)
+        return success
 
     def _close_multiple_parallel(self, chamados_list, max_workers=2):
         count = len(chamados_list)
